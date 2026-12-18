@@ -1,0 +1,1435 @@
+<!DOCTYPE html>
+<html lang="ko" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>잇다의 AI 골프 성장기 — 2026 Real Field Archive</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- D3.js v7 for interactive data visualization -->
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+
+  <!-- Google Fonts: Plus Jakarta Sans, Instrument Serif, Noto Sans KR -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Noto+Sans+KR:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', '"Noto Sans KR"', 'sans-serif'],
+            serif: ['"Instrument Serif"', 'serif'],
+          },
+          colors: {
+            canvas: '#F6F6F2',
+            surface: '#FFFFFF',
+            ink: '#141513',
+            muted: '#6B6E68',
+            line: '#E4E4DC',
+            fairway: '#0F5132',
+            fairwayDark: '#0A3B24',
+            kinetic: '#C8F135',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Editorial typography & micro-motion inspired by GDWEB #20687 (Better) */
+    body {
+      background-color: #F6F6F2;
+      color: #141513;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Smooth scroll-reveal animation */
+    .reveal {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Continuous SVG trajectory animation */
+    @keyframes dashFlow {
+      0% { stroke-dashoffset: 640; }
+      100% { stroke-dashoffset: 0; }
+    }
+    .flight-path {
+      stroke-dasharray: 640;
+      stroke-dashoffset: 640;
+      animation: dashFlow 2.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes pulseRing {
+      0% { transform: scale(0.85); opacity: 0.9; }
+      70% { transform: scale(1.85); opacity: 0; }
+      100% { transform: scale(1.85); opacity: 0; }
+    }
+    .pulse-dot {
+      transform-origin: 382px 40px;
+      animation: pulseRing 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }
+
+    /* Subtle editorial grid background */
+    .editorial-grid {
+      background-image: linear-gradient(to right, rgba(20, 21, 19, 0.04) 1px, transparent 1px),
+                        linear-gradient(to bottom, rgba(20, 21, 19, 0.04) 1px, transparent 1px);
+      background-size: 48px 48px;
+    }
+
+    /* Subtle scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #F6F6F2; }
+    ::-webkit-scrollbar-thumb { background: #CFCFC6; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #9E9E95; }
+
+    /* Chart tooltip */
+    .chart-tooltip {
+      pointer-events: none;
+      transition: opacity 0.14s ease, transform 0.14s ease;
+    }
+  </style>
+</head>
+<body class="font-sans selection:bg-kinetic selection:text-ink">
+
+  <!-- ==================== STICKY EDITORIAL HEADER ==================== -->
+  <header class="sticky top-0 z-40 bg-canvas/85 backdrop-blur-md border-b border-line">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between">
+      <!-- Brand -->
+      <a href="#top" class="flex items-center gap-3 group">
+        <span class="w-9 h-9 rounded-full bg-ink text-kinetic flex items-center justify-center font-extrabold text-xs tracking-tight group-hover:scale-105 transition-transform">
+          잇다
+        </span>
+        <div class="leading-tight">
+          <span class="block text-sm sm:text-base font-extrabold tracking-tight text-ink">잇다의 AI 골프 성장기</span>
+          <span class="block text-[11px] font-medium text-muted tracking-wider uppercase">2026 Real Field Archive</span>
+        </div>
+      </a>
+
+      <!-- Desktop Navigation -->
+      <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-muted" aria-label="주요 섹션 이동">
+        <a href="#overview" class="hover:text-ink transition-colors">Overview</a>
+        <a href="#analytics" class="hover:text-ink transition-colors">Growth Data</a>
+        <a href="#archive" class="hover:text-ink transition-colors">Field Archive</a>
+        <a href="#insights" class="hover:text-ink transition-colors">AI Analysis</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ==================== HERO SECTION ==================== -->
+  <section id="top" class="relative editorial-grid border-b border-line overflow-hidden">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-16 sm:pt-20 sm:pb-24">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-end">
+
+        <!-- Left Headline Block -->
+        <div class="lg:col-span-7 space-y-6">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface border border-line text-xs font-semibold tracking-wide text-fairway shadow-sm">
+            <span class="w-2 h-2 rounded-full bg-fairway animate-pulse"></span>
+            2026.01 — 2026.11 · 11 REAL FIELD ROUNDS · 100% UNDER 99
+          </div>
+
+          <h1 class="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight leading-[1.08] text-ink">
+            잇다의 AI<br />
+            <span class="font-serif italic font-normal text-fairway">Golf Growth.</span>
+          </h1>
+
+          <p class="text-base sm:text-lg text-muted max-w-2xl leading-relaxed">
+            1월 인서울27(88타)부터 11월 베뉴지CC(93타)까지, <strong class="text-ink font-semibold">잇다</strong>가 2026년 한 해 동안 실제 다녀온
+            <strong class="text-ink font-semibold">11번의 필드 라운드 원본 데이터</strong>를 분석했습니다.
+            하반기 평균 코스 난이도가 8.5로 급상승한 가운데서도 목표 달성율 <strong class="text-fairway font-bold">107.2%</strong>를 기록한 진짜 성장의 기록입니다.
+          </p>
+
+          <!-- Context Tags -->
+          <div class="flex flex-wrap items-center gap-2 pt-2">
+            <span class="px-3 py-1 rounded-full bg-ink text-white text-xs font-medium">#잇다의_AI_골프_성장기</span>
+            <span class="px-3 py-1 rounded-full bg-surface border border-line text-xs font-medium text-ink">#실제필드_11라운드</span>
+            <span class="px-3 py-1 rounded-full bg-surface border border-line text-xs font-medium text-ink">#전라운드_99타_돌파</span>
+            <span class="px-3 py-1 rounded-full bg-surface border border-line text-xs font-medium text-ink">#상반기_VS_하반기</span>
+          </div>
+        </div>
+
+        <!-- Right Interactive Motion Graphic Card -->
+        <div class="lg:col-span-5">
+          <div class="relative rounded-3xl bg-ink text-white p-6 sm:p-8 overflow-hidden shadow-xl border border-white/10">
+            <!-- Top Label -->
+            <div class="flex items-center justify-between text-xs text-white/60 mb-4">
+              <span class="uppercase tracking-widest font-semibold">Achievement &amp; Difficulty Curve</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-kinetic/15 text-kinetic font-bold" id="heroBadge">달성율 105.1%</span>
+            </div>
+
+            <!-- Animated SVG Golf Flight & Contour Visual -->
+            <div class="relative w-full h-44 sm:h-52">
+              <svg viewBox="0 0 420 190" class="w-full h-full overflow-visible" role="img" aria-label="2026 상반기 대비 하반기 성장 궤적">
+                <defs>
+                  <linearGradient id="flightGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#9CA3AF" />
+                    <stop offset="50%" stop-color="#34D399" />
+                    <stop offset="100%" stop-color="#C8F135" />
+                  </linearGradient>
+                  <linearGradient id="areaFill" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#C8F135" stop-opacity="0.22" />
+                    <stop offset="100%" stop-color="#C8F135" stop-opacity="0.0" />
+                  </linearGradient>
+                </defs>
+
+                <!-- Topographic Contour Lines -->
+                <path d="M 10 165 Q 110 130, 210 150 T 410 135" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1" />
+                <path d="M 10 140 Q 130 95, 230 120 T 410 100" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="1" />
+                <line x1="20" y1="168" x2="400" y2="168" stroke="rgba(255,255,255,0.14)" stroke-dasharray="4 4" />
+
+                <!-- Area under flight -->
+                <path d="M 28 148 C 120 138, 210 82, 382 40 L 382 168 L 28 168 Z" fill="url(#areaFill)" />
+
+                <!-- Main Animated Curve -->
+                <path class="flight-path" d="M 28 148 C 120 138, 210 82, 382 40" fill="none" stroke="url(#flightGrad)" stroke-width="3.5" stroke-linecap="round" />
+
+                <!-- H1 Point -->
+                <circle cx="28" cy="148" r="5" fill="#9CA3AF" />
+                <text x="28" y="184" fill="rgba(255,255,255,0.55)" font-size="10" text-anchor="start" font-weight="600">상반기 난이도 6.4</text>
+
+                <!-- Mid Point -->
+                <circle cx="215" cy="94" r="5" fill="#34D399" />
+                <text x="215" y="78" fill="#34D399" font-size="10" text-anchor="middle" font-weight="600">G핸디 10.5 → 9.6</text>
+
+                <!-- H2 Peak Point -->
+                <circle cx="382" cy="40" r="10" fill="#C8F135" class="pulse-dot" />
+                <circle cx="382" cy="40" r="6" fill="#C8F135" />
+                <text x="388" y="24" fill="#C8F135" font-size="11" text-anchor="end" font-weight="700">하반기 난이도 8.5 돌파</text>
+              </svg>
+            </div>
+
+            <!-- Bottom Summary inside dark card -->
+            <div class="mt-2 pt-4 border-t border-white/10 flex items-center justify-between text-xs">
+              <div>
+                <span class="text-white/50 block">2026년 11라운드 전체 결과</span>
+                <span class="font-semibold text-white">11회 전원 목표 99타 이하 달성</span>
+              </div>
+              <span class="text-right font-serif italic text-xl text-kinetic" id="heroAvgScore">Avg 93.3</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== KPI SUMMARY STRIP ==================== -->
+      <div id="overview" class="mt-12 sm:mt-16 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5 reveal">
+        <!-- KPI 1: Avg Score -->
+        <div class="rounded-2xl bg-surface border border-line p-5 sm:p-6 hover:border-ink/40 transition-colors">
+          <div class="flex items-center justify-between mb-3 gap-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-muted">2026 평균 스코어</span>
+            <span id="kpiGoalRateBadge" class="px-2 py-0.5 rounded-full bg-fairway/10 text-fairway text-[11px] font-bold shrink-0">11/11 달성</span>
+          </div>
+          <div class="flex items-baseline gap-1.5">
+            <span id="kpiAvgScore" class="text-3xl sm:text-4xl font-extrabold tracking-tight text-ink">93.3</span>
+            <span class="text-sm font-medium text-muted">타</span>
+          </div>
+          <p id="kpiVsNaverText" class="mt-2 text-xs text-muted">네이버 평균 대비 -0.4타 우위</p>
+        </div>
+
+        <!-- KPI 2: Best Score -->
+        <div class="rounded-2xl bg-surface border border-line p-5 sm:p-6 hover:border-ink/40 transition-colors">
+          <div class="flex items-center justify-between mb-3 gap-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-muted">2026 베스트</span>
+            <span id="kpiBestCourse" class="px-2 py-0.5 rounded-full bg-kinetic text-ink text-[11px] font-bold truncate max-w-[105px]">인서울27</span>
+          </div>
+          <div class="flex items-baseline gap-1.5">
+            <span id="kpiBestScore" class="text-3xl sm:text-4xl font-extrabold tracking-tight text-fairway">88</span>
+            <span class="text-sm font-medium text-muted">타</span>
+          </div>
+          <p id="kpiBestSub" class="mt-2 text-xs text-muted">최고 달성율 112.22% (포레스트힐CC)</p>
+        </div>
+
+        <!-- KPI 3: Average Achievement Rate -->
+        <div class="rounded-2xl bg-surface border border-line p-5 sm:p-6 hover:border-ink/40 transition-colors">
+          <div class="flex items-center justify-between mb-3 gap-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-muted">평균 목표 달성율</span>
+            <span id="kpiAchieveCount" class="px-2 py-0.5 rounded-full bg-fairway/10 text-fairway text-[11px] font-bold shrink-0">10/11 성공</span>
+          </div>
+          <div class="flex items-baseline gap-1">
+            <span id="kpiAvgAchieve" class="text-3xl sm:text-4xl font-extrabold tracking-tight text-ink">105.1</span>
+            <span class="text-sm font-medium text-muted">%</span>
+          </div>
+          <p id="kpiAchieveSub" class="mt-2 text-xs text-muted">상반기 102.5% → 하반기 107.2%</p>
+        </div>
+
+        <!-- KPI 4: G-Handicap & Difficulty -->
+        <div class="rounded-2xl bg-surface border border-line p-5 sm:p-6 hover:border-ink/40 transition-colors">
+          <div class="flex items-center justify-between mb-3 gap-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-muted">평균 난이도 / G핸디</span>
+            <span id="kpiRoundCount" class="px-2 py-0.5 rounded-full bg-ink/5 text-ink text-[11px] font-bold shrink-0">11 Rounds</span>
+          </div>
+          <div class="flex items-baseline gap-2">
+            <span id="kpiAvgDiff" class="text-3xl sm:text-4xl font-extrabold tracking-tight text-ink">7.5</span>
+            <span class="text-sm font-semibold text-muted">/ G <span id="kpiAvgGHandi">10.1</span></span>
+          </div>
+          <p id="kpiHandiSub" class="mt-2 text-xs text-muted">네이버 코스 난이도(10점 만점)</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SECTION 01: INTERACTIVE GROWTH ANALYTICS ==================== -->
+  <section id="analytics" class="py-16 sm:py-24 border-b border-line">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+      <!-- Editorial Section Header -->
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 reveal">
+        <div>
+          <span class="text-xs font-bold tracking-widest uppercase text-fairway">01 / Growth Analytics</span>
+          <h2 class="mt-2 text-3xl sm:text-4xl font-extrabold tracking-tight text-ink">
+            실제 데이터로 검증된 <span class="font-serif italic font-normal text-fairway">Performance</span>
+          </h2>
+        </div>
+
+        <!-- Metric Switcher Pills (Strictly real columns) -->
+        <div class="flex flex-wrap gap-2" id="metricTabs" role="tablist" aria-label="분석 지표 선택">
+          <button data-metric="score" type="button" role="tab" aria-selected="true"
+            class="metric-tab px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all bg-ink text-white shadow-sm">
+            스코어 추이
+          </button>
+          <button data-metric="achievement" type="button" role="tab" aria-selected="false"
+            class="metric-tab px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all bg-surface border border-line text-muted hover:text-ink">
+            목표 달성율(%)
+          </button>
+          <button data-metric="difficulty" type="button" role="tab" aria-selected="false"
+            class="metric-tab px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all bg-surface border border-line text-muted hover:text-ink">
+            코스 난이도
+          </button>
+          <button data-metric="vsNaver" type="button" role="tab" aria-selected="false"
+            class="metric-tab px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all bg-surface border border-line text-muted hover:text-ink">
+            네이버 평균 대비
+          </button>
+        </div>
+      </div>
+
+      <!-- Bento Grid: Main Line Chart (8 cols) + Skill Radar (4 cols) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 reveal">
+
+        <!-- Main D3 Line Chart Card -->
+        <div class="lg:col-span-8 rounded-3xl bg-surface border border-line p-5 sm:p-8 flex flex-col justify-between relative">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+            <div>
+              <h3 id="chartTitle" class="text-lg sm:text-xl font-bold text-ink">라운드별 스코어 변화</h3>
+              <p id="chartSubtitle" class="text-xs sm:text-sm text-muted mt-0.5">낮을수록 우수한 지표 · 목표 타수(99타) 기준 · 월별 표기</p>
+            </div>
+            <div class="flex items-center gap-4 text-xs font-medium text-muted">
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-fairway"></span>잇다 기록</span>
+              <span class="flex items-center gap-1.5"><span class="w-4 h-0.5 border-t-2 border-dashed border-amber-500"></span>기준선</span>
+            </div>
+          </div>
+
+          <!-- Responsive D3 Chart Container -->
+          <div id="mainChartWrapper" class="relative w-full h-72 sm:h-80">
+            <div id="mainChart" class="w-full h-full"></div>
+            <!-- Floating Tooltip -->
+            <div id="chartTooltip" class="chart-tooltip opacity-0 absolute z-20 bg-ink text-white rounded-xl px-3.5 py-2.5 text-xs shadow-lg border border-white/10 min-w-[180px]">
+            </div>
+          </div>
+
+          <!-- Insight Strip -->
+          <div class="mt-6 pt-5 border-t border-line flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-full bg-kinetic flex items-center justify-center text-ink font-bold text-xs shrink-0">i</span>
+              <p id="chartInsight" class="text-xs sm:text-sm text-ink font-medium">
+                실제 11개 필드 라운드의 월별 변화 추이를 분석합니다.
+              </p>
+            </div>
+            <span class="text-[11px] font-semibold text-muted uppercase tracking-wider shrink-0">Click point for details</span>
+          </div>
+        </div>
+
+        <!-- Right Card: H1 vs H2 Skill Radar -->
+        <div class="lg:col-span-4 rounded-3xl bg-surface border border-line p-5 sm:p-8 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-1 gap-2">
+              <h3 class="text-lg font-bold text-ink">역량 밸런스 비교</h3>
+              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-kinetic text-ink shrink-0">상반기 VS 하반기</span>
+            </div>
+            <p class="text-xs text-muted">1월~6월 평균(5회) vs 7월~12월 평균(6회) 실제 지표 비교</p>
+          </div>
+
+          <!-- Responsive Radar Chart -->
+          <div id="radarChart" class="w-full h-64 my-2 flex items-center justify-center"></div>
+
+          <!-- Legend & Summary -->
+          <div class="space-y-2.5 pt-4 border-t border-line text-xs">
+            <div class="flex items-center justify-between">
+              <span class="flex items-center gap-2 text-muted font-medium">
+                <span class="w-3 h-3 rounded-sm bg-ink/15 border border-ink/40"></span>상반기 평균 (1~6월)
+              </span>
+              <span class="font-bold text-muted" id="radarH1Avg">-- pts</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="flex items-center gap-2 text-ink font-semibold">
+                <span class="w-3 h-3 rounded-sm bg-fairway/30 border-2 border-fairway"></span>하반기 평균 (7~12월)
+              </span>
+              <span class="font-extrabold text-fairway" id="radarH2Avg">-- pts</span>
+            </div>
+            <p class="pt-1.5 text-[11px] text-muted/80 leading-snug">
+              ※ 단위가 다른 5개 실제 지표를 100점 기준으로 환산한 종합 평균 점수(pts)입니다.
+            </p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SECTION 02: FIELD ARCHIVE ==================== -->
+  <section id="archive" class="py-16 sm:py-24 border-b border-line bg-canvas">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+      <!-- Section Header + Filter Pills -->
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 reveal">
+        <div>
+          <span class="text-xs font-bold tracking-widest uppercase text-fairway">02 / Real Field Archive</span>
+          <h2 class="mt-2 text-3xl sm:text-4xl font-extrabold tracking-tight text-ink">
+            2026 실제 방문 <span class="font-serif italic font-normal text-fairway">11 Round Logbook</span>
+          </h2>
+          <p class="mt-2 text-sm text-muted">실제 필드 총괄표 원본 데이터를 모두 반영했습니다. 카드를 클릭하면 상세 분석을 볼 수 있습니다.</p>
+        </div>
+
+        <!-- Period & Time Filters -->
+        <div class="flex flex-wrap gap-2" id="archiveFilters" role="group" aria-label="라운드 필터">
+          <button data-filter="all" type="button" class="filter-btn px-4 py-2 rounded-full text-xs font-semibold bg-ink text-white transition-all">전체 (11)</button>
+          <button data-filter="h1" type="button" class="filter-btn px-4 py-2 rounded-full text-xs font-semibold bg-surface border border-line text-muted hover:text-ink transition-all">상반기 (1~6월)</button>
+          <button data-filter="h2" type="button" class="filter-btn px-4 py-2 rounded-full text-xs font-semibold bg-surface border border-line text-muted hover:text-ink transition-all">하반기 (7~12월)</button>
+          <button data-filter="day" type="button" class="filter-btn px-4 py-2 rounded-full text-xs font-semibold bg-surface border border-line text-muted hover:text-ink transition-all">주간 라운드</button>
+          <button data-filter="night" type="button" class="filter-btn px-4 py-2 rounded-full text-xs font-semibold bg-surface border border-line text-muted hover:text-ink transition-all">야간 라운드</button>
+        </div>
+      </div>
+
+      <!-- Cards Grid (Populated via JS) -->
+      <div id="roundCardsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 reveal">
+        <!-- Dynamic Round Cards -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SECTION 03: DARK EDITORIAL AI ANALYSIS ==================== -->
+  <section id="insights" class="py-20 sm:py-28 bg-ink text-white relative overflow-hidden">
+    <!-- Subtle decorative radial glow -->
+    <div class="pointer-events-none absolute -top-40 -right-40 w-96 h-96 rounded-full bg-fairway/30 blur-3xl"></div>
+    <div class="pointer-events-none absolute -bottom-40 -left-40 w-96 h-96 rounded-full bg-kinetic/10 blur-3xl"></div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+
+        <!-- Left Editorial Intro -->
+        <div class="lg:col-span-5 space-y-6 reveal">
+          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-kinetic text-xs font-bold tracking-wider uppercase">
+            03 / AI Data Insight
+          </span>
+          <h2 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight">
+            상반기 vs 하반기,<br />
+            <span class="font-serif italic font-normal text-kinetic">진짜 실력의 증명</span>
+          </h2>
+          <p class="text-sm sm:text-base text-white/70 leading-relaxed">
+            단순 평균 타수만 보면 상반기(93.0타)와 하반기(93.5타)가 비슷해 보이지만, 코스 난이도와 네이버 평균 스코어를 함께 분석하면
+            <strong class="text-white">하반기 잇다의 실력이 압도적으로 진화</strong>했음을 알 수 있습니다.
+          </p>
+
+          <!-- Real H1 vs H2 Comparison Box -->
+          <div class="rounded-2xl bg-white/5 border border-white/10 p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-kinetic">상반기(5회) → 하반기(6회) 비교</span>
+              <span class="text-xs text-white/50">실제 데이터 산출</span>
+            </div>
+            <div class="grid grid-cols-3 gap-3 pt-1">
+              <div>
+                <span class="block text-[11px] text-white/50">코스 난이도</span>
+                <span class="text-lg font-extrabold text-kinetic" id="boxH2Diff">8.50</span>
+                <span class="block text-[10px] text-white/40" id="boxH1Diff">상반기 6.36</span>
+              </div>
+              <div>
+                <span class="block text-[11px] text-white/50">목표 달성율</span>
+                <span class="text-lg font-extrabold text-white" id="boxH2Ach">107.2%</span>
+                <span class="block text-[10px] text-white/40" id="boxH1Ach">상반기 102.5%</span>
+              </div>
+              <div>
+                <span class="block text-[11px] text-white/50">네이버 대비</span>
+                <span class="text-lg font-extrabold text-kinetic" id="boxH2Naver">-0.87타</span>
+                <span class="block text-[10px] text-white/40" id="boxH1Naver">상반기 +0.26타</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Analysis Cards -->
+        <div class="lg:col-span-7 space-y-4 reveal">
+          <!-- Insight 1 -->
+          <article class="rounded-2xl bg-white/[0.04] hover:bg-white/[0.07] border border-white/10 p-6 transition-colors">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <span class="text-xs font-bold text-kinetic uppercase tracking-wider">Insight 01 · 극상 난이도 정복</span>
+              <span class="text-xs px-2.5 py-0.5 rounded-full bg-white/10 text-white/80">한림안성(9.8) · 베뉴지(9.7) · 포레스트힐(9.3)</span>
+            </div>
+            <h3 class="text-lg sm:text-xl font-bold text-white mb-2">난이도 9점대 구장에서 오히려 더 강해진 스코어링</h3>
+            <p class="text-sm text-white/70 leading-relaxed mb-4">
+              하반기에는 난이도 9.3~9.8에 달하는 고난도 코스를 집중 공략했습니다. 특히 11월 포레스트힐CC(난이도 9.3)에서 90타를 기록하며 연간 최고 목표 달성율(112.22%)을 달성했습니다.
+            </p>
+            <div class="flex flex-wrap items-center gap-3 text-xs font-semibold">
+              <span class="text-white/50">상반기 평균 난이도: 6.36</span>
+              <span class="text-kinetic">→</span>
+              <span class="text-kinetic">하반기 평균 난이도: 8.50 (+2.14 상승)</span>
+            </div>
+          </article>
+
+          <!-- Insight 2 -->
+          <article class="rounded-2xl bg-white/[0.04] hover:bg-white/[0.07] border border-white/10 p-6 transition-colors">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <span class="text-xs font-bold text-kinetic uppercase tracking-wider">Insight 02 · 네이버 평균 격파</span>
+              <span class="text-xs px-2.5 py-0.5 rounded-full bg-white/10 text-white/80">하반기 6회 중 5회 우위</span>
+            </div>
+            <h3 class="text-lg sm:text-xl font-bold text-white mb-2">일반 골퍼 평균을 앞서는 안정적 코스 매니지먼트</h3>
+            <p class="text-sm text-white/70 leading-relaxed mb-4">
+              상반기에는 네이버 평균 스코어 대비 +0.26타 수준이었으나, 하반기에는 평균 -0.87타를 기록하며 확연한 우위로 전환되었습니다. 포레스트힐CC에서는 네이버 평균(94.8)보다 무려 4.8타를 덜 쳤습니다.
+            </p>
+            <div class="flex flex-wrap items-center gap-3 text-xs font-semibold">
+              <span class="text-white/50">상반기 네이버 대비: +0.26타</span>
+              <span class="text-kinetic">→</span>
+              <span class="text-kinetic">하반기 네이버 대비: -0.87타 (-1.13타 개선)</span>
+            </div>
+          </article>
+
+          <!-- Insight 3 -->
+          <article class="rounded-2xl bg-white/[0.04] hover:bg-white/[0.07] border border-white/10 p-6 transition-colors">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <span class="text-xs font-bold text-kinetic uppercase tracking-wider">Insight 03 · 99타 완벽 돌파 &amp; G핸디 개선</span>
+              <span class="text-xs px-2.5 py-0.5 rounded-full bg-white/10 text-white/80">11라운드 전원 98타 이하</span>
+            </div>
+            <h3 class="text-lg sm:text-xl font-bold text-white mb-2">단 한 번의 백돌이도 허용하지 않은 일관성</h3>
+            <p class="text-sm text-white/70 leading-relaxed mb-4">
+              주간(7회)과 야간(4회)을 가리지 않고 11개 라운드 모두 목표 타수인 99타 이하(88~98타)를 기록했습니다. G핸디 또한 상반기 10.5에서 하반기 9.6~10.2로 싱글 핸디캡 진입을 목전에 두고 있습니다.
+            </p>
+            <div class="flex flex-wrap items-center gap-3 text-xs font-semibold">
+              <span class="text-white/50">G핸디 상반기: 10.5</span>
+              <span class="text-kinetic">→</span>
+              <span class="text-kinetic">하반기 평균: 9.77 (최저 9.6)</span>
+            </div>
+          </article>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="bg-canvas border-t border-line py-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted">
+      <div class="flex items-center gap-2.5">
+        <span class="w-7 h-7 rounded-full bg-ink text-kinetic flex items-center justify-center font-bold text-[10px]">잇다</span>
+        <span class="font-semibold text-ink">잇다의 AI 골프 성장기 · 2026 Real Field Archive</span>
+      </div>
+      <p>실제 11개 필드 원본 데이터 기반 아카이브</p>
+    </div>
+  </footer>
+
+  <!-- ==================== MODAL: ROUND DETAIL VIEW ==================== -->
+  <div id="detailModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-ink/60 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="detailModalTitle">
+    <div class="bg-surface rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-line relative max-h-[90vh] overflow-y-auto">
+      <button id="closeDetailModal" type="button" aria-label="닫기"
+        class="absolute top-5 right-5 w-9 h-9 rounded-full bg-canvas hover:bg-ink hover:text-white flex items-center justify-center transition-colors">
+        ✕
+      </button>
+
+      <div id="detailModalContent">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // 100% Exact real field data from the user's 2026 record table (11 rounds)
+      const ROUNDS = [
+        {
+          id: 1,
+          month: 1,
+          time: '주간',
+          course: '인서울27',
+          goal: 92,
+          score: 88,
+          achievement: 104.55,
+          gHandi: 10.5,
+          naverAvg: 91.7,
+          difficulty: 4.4
+        },
+        {
+          id: 2,
+          month: 3,
+          time: '주간',
+          course: '월송리',
+          goal: 98,
+          score: 90,
+          achievement: 108.89,
+          gHandi: 10.5,
+          naverAvg: 94.6,
+          difficulty: 9.1
+        },
+        {
+          id: 3,
+          month: 3,
+          time: '주간',
+          course: '오크밸리',
+          goal: 96,
+          score: 98,
+          achievement: 97.96,
+          gHandi: 10.5,
+          naverAvg: 93.2,
+          difficulty: 7.4
+        },
+        {
+          id: 4,
+          month: 5,
+          time: '야간',
+          course: '비콘힐스',
+          goal: 98,
+          score: 97,
+          achievement: 101.03,
+          gHandi: 10.5,
+          naverAvg: 93.5,
+          difficulty: 7.8
+        },
+        {
+          id: 5,
+          month: 6,
+          time: '야간',
+          course: '한원CC',
+          goal: 92,
+          score: 92,
+          achievement: 100.00,
+          gHandi: 10.5,
+          naverAvg: 90.7,
+          difficulty: 3.1
+        },
+        {
+          id: 6,
+          month: 7,
+          time: '야간',
+          course: '필로스CC',
+          goal: 97,
+          score: 94,
+          achievement: 103.19,
+          gHandi: 9.6,
+          naverAvg: 93.2,
+          difficulty: 7.5
+        },
+        {
+          id: 7,
+          month: 9,
+          time: '주간',
+          course: '한림안성CC',
+          goal: 102,
+          score: 95,
+          achievement: 107.37,
+          gHandi: 9.6,
+          naverAvg: 96.4,
+          difficulty: 9.8
+        },
+        {
+          id: 8,
+          month: 9,
+          time: '야간',
+          course: '임페리얼레이크CC',
+          goal: 101,
+          score: 92,
+          achievement: 109.78,
+          gHandi: 9.6,
+          naverAvg: 93.5,
+          difficulty: 8.0
+        },
+        {
+          id: 9,
+          month: 10,
+          time: '주간',
+          course: '힐마루포천',
+          goal: 98,
+          score: 97,
+          achievement: 101.03,
+          gHandi: 9.8,
+          naverAvg: 92.7,
+          difficulty: 6.7
+        },
+        {
+          id: 10,
+          month: 11,
+          time: '주간',
+          course: '포레스트힐CC',
+          goal: 101,
+          score: 90,
+          achievement: 112.22,
+          gHandi: 9.8,
+          naverAvg: 94.8,
+          difficulty: 9.3
+        },
+        {
+          id: 11,
+          month: 11,
+          time: '주간',
+          course: '베뉴지CC',
+          goal: 102,
+          score: 93,
+          achievement: 109.68,
+          gHandi: 10.2,
+          naverAvg: 95.6,
+          difficulty: 9.7
+        }
+      ];
+
+      // Read-only App State
+      const TARGET_SCORE = 99;
+      let currentMetric = 'score';
+      let currentFilter = 'all';
+
+      // ==================== HELPER FUNCTIONS ====================
+      function avg(arr) {
+        if (!arr.length) return 0;
+        return arr.reduce((sum, v) => sum + v, 0) / arr.length;
+      }
+
+      function clamp(val, min, max) {
+        return Math.max(min, Math.min(max, val));
+      }
+
+      function getVsNaver(d) {
+        return Number((d.score - d.naverAvg).toFixed(1));
+      }
+
+      function getHalfLabel(month) {
+        return month <= 6 ? '상반기' : '하반기';
+      }
+
+      // Metric configurations for main interactive chart
+      const METRIC_CONFIG = {
+        score: {
+          title: '라운드별 스코어 변화',
+          subtitle: '낮을수록 우수한 지표 · 목표 타수(99타) 기준 · 월별 표기',
+          unit: '타',
+          refValue: TARGET_SCORE,
+          refLabel: '목표 99타',
+          color: '#0F5132',
+          yMin: 84,
+          yMax: 102,
+          getter: d => d.score,
+          formatter: v => `${v}타`,
+          insight: () => {
+            const underCount = ROUNDS.filter(d => d.score <= TARGET_SCORE).length;
+            const best = ROUNDS.reduce((a, b) => (a.score <= b.score ? a : b));
+            return `11개 라운드 전원 목표 99타 이하 달성 (${underCount}/${ROUNDS.length}) · 베스트 ${best.score}타 (${best.month}월 ${best.course})`;
+          }
+        },
+        achievement: {
+          title: '코스별 목표 달성율 추이',
+          subtitle: '100% 이상이면 코스별 설정 목표 초과 달성 · 월별 표기',
+          unit: '%',
+          refValue: 100,
+          refLabel: '목표 기준 100%',
+          color: '#0F5132',
+          yMin: 94,
+          yMax: 116,
+          getter: d => d.achievement,
+          formatter: v => `${Number(v).toFixed(2)}%`,
+          insight: () => {
+            const h1 = avg(ROUNDS.filter(d => d.month <= 6).map(d => d.achievement));
+            const h2 = avg(ROUNDS.filter(d => d.month >= 7).map(d => d.achievement));
+            return `목표 달성율이 상반기 평균 ${h1.toFixed(1)}%에서 하반기 ${h2.toFixed(1)}%로 +${(h2 - h1).toFixed(1)}%p 상승했습니다.`;
+          }
+        },
+        difficulty: {
+          title: '방문 코스 네이버 난이도 추이',
+          subtitle: '10점 만점 기준 · 하반기 고난도(9점대) 코스 집중 도전',
+          unit: '점',
+          refValue: 7.5,
+          refLabel: '연간 평균 7.5',
+          color: '#141513',
+          yMin: 2,
+          yMax: 10.8,
+          getter: d => d.difficulty,
+          formatter: v => `${Number(v).toFixed(1)} / 10`,
+          insight: () => {
+            const h1 = avg(ROUNDS.filter(d => d.month <= 6).map(d => d.difficulty));
+            const h2 = avg(ROUNDS.filter(d => d.month >= 7).map(d => d.difficulty));
+            return `상반기 평균 난이도 ${h1.toFixed(2)} → 하반기 ${h2.toFixed(2)}로 난이도가 크게 올라갔음에도 안정적 스코어를 유지했습니다.`;
+          }
+        },
+        vsNaver: {
+          title: '네이버 평균 스코어 대비 타수 차이',
+          subtitle: '0타 미만(음수)이면 해당 코스 일반 골퍼 평균보다 우수한 성적',
+          unit: '타',
+          refValue: 0,
+          refLabel: '네이버 평균 (0타)',
+          color: '#0F5132',
+          yMin: -6,
+          yMax: 6,
+          getter: d => getVsNaver(d),
+          formatter: v => `${v > 0 ? '+' : ''}${Number(v).toFixed(1)}타`,
+          insight: () => {
+            const h1 = avg(ROUNDS.filter(d => d.month <= 6).map(getVsNaver));
+            const h2 = avg(ROUNDS.filter(d => d.month >= 7).map(getVsNaver));
+            return `네이버 평균 대비 상반기 ${h1 > 0 ? '+' : ''}${h1.toFixed(2)}타에서 하반기 ${h2 > 0 ? '+' : ''}${h2.toFixed(2)}타로 확연한 우위로 전환했습니다.`;
+          }
+        }
+      };
+
+      // ==================== RENDER KPI SUMMARY & H1/H2 BOX ====================
+      function renderKPIs() {
+        const h1 = ROUNDS.filter(d => d.month <= 6);
+        const h2 = ROUNDS.filter(d => d.month >= 7);
+
+        const avgScore = avg(ROUNDS.map(d => d.score));
+        const avgNaverDiff = avg(ROUNDS.map(getVsNaver));
+        const bestRound = ROUNDS.reduce((a, b) => (a.score <= b.score ? a : b));
+        const bestAchRound = ROUNDS.reduce((a, b) => (a.achievement >= b.achievement ? a : b));
+        const under99Count = ROUNDS.filter(d => d.score <= TARGET_SCORE).length;
+        const achieveCount = ROUNDS.filter(d => d.achievement >= 100).length;
+        const avgAch = avg(ROUNDS.map(d => d.achievement));
+        const avgDiff = avg(ROUNDS.map(d => d.difficulty));
+        const avgGHandi = avg(ROUNDS.map(d => d.gHandi));
+
+        const h1Ach = avg(h1.map(d => d.achievement));
+        const h2Ach = avg(h2.map(d => d.achievement));
+        const h1Diff = avg(h1.map(d => d.difficulty));
+        const h2Diff = avg(h2.map(d => d.difficulty));
+        const h1Naver = avg(h1.map(getVsNaver));
+        const h2Naver = avg(h2.map(getVsNaver));
+
+        // Hero & Top KPIs
+        document.getElementById('heroBadge').textContent = `달성율 ${avgAch.toFixed(1)}%`;
+        document.getElementById('heroAvgScore').textContent = `Avg ${avgScore.toFixed(1)}`;
+        document.getElementById('kpiGoalRateBadge').textContent = `${under99Count}/${ROUNDS.length} 달성`;
+        document.getElementById('kpiAvgScore').textContent = avgScore.toFixed(1);
+        document.getElementById('kpiVsNaverText').textContent = `네이버 평균 대비 ${avgNaverDiff > 0 ? '+' : ''}${avgNaverDiff.toFixed(1)}타 ${avgNaverDiff < 0 ? '우위' : ''}`;
+
+        document.getElementById('kpiBestCourse').textContent = bestRound.course;
+        document.getElementById('kpiBestScore').textContent = bestRound.score;
+        document.getElementById('kpiBestSub').textContent = `최고 달성율 ${bestAchRound.achievement.toFixed(2)}% (${bestAchRound.course})`;
+
+        document.getElementById('kpiAchieveCount').textContent = `${achieveCount}/${ROUNDS.length} 성공`;
+        document.getElementById('kpiAvgAchieve').textContent = avgAch.toFixed(1);
+        document.getElementById('kpiAchieveSub').textContent = `상반기 ${h1Ach.toFixed(1)}% → 하반기 ${h2Ach.toFixed(1)}%`;
+
+        document.getElementById('kpiRoundCount').textContent = `${ROUNDS.length} Rounds`;
+        document.getElementById('kpiAvgDiff').textContent = avgDiff.toFixed(1);
+        document.getElementById('kpiAvgGHandi').textContent = avgGHandi.toFixed(1);
+
+        // Dark section H1 vs H2 Box
+        document.getElementById('boxH2Diff').textContent = h2Diff.toFixed(2);
+        document.getElementById('boxH1Diff').textContent = `상반기 ${h1Diff.toFixed(2)}`;
+        document.getElementById('boxH2Ach').textContent = `${h2Ach.toFixed(1)}%`;
+        document.getElementById('boxH1Ach').textContent = `상반기 ${h1Ach.toFixed(1)}%`;
+        document.getElementById('boxH2Naver').textContent = `${h2Naver > 0 ? '+' : ''}${h2Naver.toFixed(2)}타`;
+        document.getElementById('boxH1Naver').textContent = `상반기 ${h1Naver > 0 ? '+' : ''}${h1Naver.toFixed(2)}타`;
+      }
+
+      // ==================== RENDER MAIN D3 LINE CHART ====================
+      function renderMainChart() {
+        const container = document.getElementById('mainChart');
+        const tooltip = document.getElementById('chartTooltip');
+        const cfg = METRIC_CONFIG[currentMetric];
+
+        document.getElementById('chartTitle').textContent = cfg.title;
+        document.getElementById('chartSubtitle').textContent = cfg.subtitle;
+        document.getElementById('chartInsight').textContent = cfg.insight();
+
+        if (typeof d3 === 'undefined') {
+          container.innerHTML = '<div class="flex items-center justify-center h-full text-sm text-muted">차트 라이브러리를 불러오는 중 오류가 발생했습니다.</div>';
+          return;
+        }
+
+        container.innerHTML = '';
+
+        const width = Math.max(container.clientWidth || 640, 300);
+        const height = Math.max(container.clientHeight || 300, 260);
+        const margin = { top: 24, right: 24, bottom: 36, left: 46 };
+        const innerW = width - margin.left - margin.right;
+        const innerH = height - margin.top - margin.bottom;
+
+        const svg = d3.select(container)
+          .append('svg')
+          .attr('width', width)
+          .attr('height', height)
+          .attr('viewBox', `0 0 ${width} ${height}`)
+          .style('overflow', 'visible');
+
+        const g = svg.append('g')
+          .attr('transform', `translate(${margin.left},${margin.top})`);
+
+        // Use unique index domain so duplicate months (3월, 9월, 11월) never overlap
+        const x = d3.scalePoint()
+          .domain(ROUNDS.map((_, i) => i))
+          .range([0, innerW])
+          .padding(0.25);
+
+        const y = d3.scaleLinear()
+          .domain([cfg.yMin, cfg.yMax])
+          .range([innerH, 0]);
+
+        // Horizontal grid lines
+        const yTicks = y.ticks(5);
+        g.selectAll('.grid-line')
+          .data(yTicks)
+          .enter()
+          .append('line')
+          .attr('x1', 0)
+          .attr('x2', innerW)
+          .attr('y1', d => y(d))
+          .attr('y2', d => y(d))
+          .attr('stroke', '#ECECE4')
+          .attr('stroke-width', 1);
+
+        // Reference line (e.g., Target 99타, 100%, Naver 0타)
+        if (cfg.refValue >= cfg.yMin && cfg.refValue <= cfg.yMax) {
+          g.append('line')
+            .attr('x1', 0)
+            .attr('x2', innerW)
+            .attr('y1', y(cfg.refValue))
+            .attr('y2', y(cfg.refValue))
+            .attr('stroke', '#F59E0B')
+            .attr('stroke-width', 1.75)
+            .attr('stroke-dasharray', '5 4');
+
+          g.append('text')
+            .attr('x', innerW - 2)
+            .attr('y', y(cfg.refValue) - 6)
+            .attr('text-anchor', 'end')
+            .attr('fill', '#B45309')
+            .attr('font-size', '11px')
+            .attr('font-weight', '700')
+            .text(cfg.refLabel);
+        }
+
+        // Gradient under line
+        const gradId = `areaGrad-${currentMetric}`;
+        const defs = svg.append('defs');
+        const grad = defs.append('linearGradient')
+          .attr('id', gradId)
+          .attr('x1', '0%').attr('y1', '0%')
+          .attr('x2', '0%').attr('y2', '100%');
+        grad.append('stop').attr('offset', '0%').attr('stop-color', cfg.color).attr('stop-opacity', 0.16);
+        grad.append('stop').attr('offset', '100%').attr('stop-color', cfg.color).attr('stop-opacity', 0.0);
+
+        const area = d3.area()
+          .x((_, i) => x(i))
+          .y0(innerH)
+          .y1(d => y(cfg.getter(d)))
+          .curve(d3.curveMonotoneX);
+
+        g.append('path')
+          .datum(ROUNDS)
+          .attr('fill', `url(#${gradId})`)
+          .attr('d', area);
+
+        // Main Line
+        const line = d3.line()
+          .x((_, i) => x(i))
+          .y(d => y(cfg.getter(d)))
+          .curve(d3.curveMonotoneX);
+
+        const path = g.append('path')
+          .datum(ROUNDS)
+          .attr('fill', 'none')
+          .attr('stroke', cfg.color)
+          .attr('stroke-width', 3)
+          .attr('stroke-linecap', 'round')
+          .attr('d', line);
+
+        // Animate line drawing safely
+        const totalLength = path.node() ? path.node().getTotalLength() : 0;
+        if (totalLength > 0) {
+          path
+            .attr('stroke-dasharray', `${totalLength} ${totalLength}`)
+            .attr('stroke-dashoffset', totalLength)
+            .transition()
+            .duration(650)
+            .ease(d3.easeCubicOut)
+            .attr('stroke-dashoffset', 0);
+        }
+
+        // X Axis (Month only, no day)
+        const xAxis = d3.axisBottom(x)
+          .tickSize(0)
+          .tickPadding(12)
+          .tickFormat(i => `${ROUNDS[i].month}월`);
+
+        g.append('g')
+          .attr('transform', `translate(0,${innerH})`)
+          .call(xAxis)
+          .call(axis => axis.select('.domain').attr('stroke', '#E4E4DC'))
+          .selectAll('text')
+          .attr('fill', '#6B6E68')
+          .attr('font-size', width < 480 ? '10px' : '11px')
+          .attr('font-weight', '600');
+
+        // Y Axis
+        const yAxis = d3.axisLeft(y)
+          .ticks(5)
+          .tickSize(0)
+          .tickPadding(10);
+
+        g.append('g')
+          .call(yAxis)
+          .call(axis => axis.select('.domain').remove())
+          .selectAll('text')
+          .attr('fill', '#6B6E68')
+          .attr('font-size', '11px')
+          .attr('font-weight', '500');
+
+        // Data Points & Value Labels
+        const nodes = g.selectAll('.data-node')
+          .data(ROUNDS)
+          .enter()
+          .append('g')
+          .attr('class', 'data-node cursor-pointer')
+          .attr('transform', (d, i) => `translate(${x(i)},${y(cfg.getter(d))})`);
+
+        // Subtle value label above point
+        nodes.append('text')
+          .attr('y', -12)
+          .attr('text-anchor', 'middle')
+          .attr('fill', '#141513')
+          .attr('font-size', width < 480 ? '9.5px' : '10.5px')
+          .attr('font-weight', '700')
+          .text(d => {
+            const val = cfg.getter(d);
+            if (currentMetric === 'achievement') return `${Math.round(val)}%`;
+            if (currentMetric === 'vsNaver') return `${val > 0 ? '+' : ''}${val.toFixed(1)}`;
+            return val;
+          });
+
+        // Visible circle
+        nodes.append('circle')
+          .attr('r', 5.5)
+          .attr('fill', d => (d.month >= 7 ? '#C8F135' : '#FFFFFF'))
+          .attr('stroke', cfg.color)
+          .attr('stroke-width', 2.5)
+          .attr('class', 'point-circle');
+
+        // Larger transparent hit target for easy touch/hover
+        nodes.append('circle')
+          .attr('r', 16)
+          .attr('fill', 'transparent');
+
+        function showTooltip(event, d, i) {
+          const vsN = getVsNaver(d);
+          tooltip.innerHTML = `
+            <div class="flex items-center justify-between gap-3 mb-1">
+              <span class="font-bold text-kinetic">${d.month}월 · ${d.course}</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-white/10 text-white/80">${d.time}</span>
+            </div>
+            <div class="text-sm font-extrabold text-white mb-1">${cfg.formatter(cfg.getter(d))}</div>
+            <div class="text-[11px] text-white/70 space-y-0.5">
+              <div>스코어 ${d.score}타 (목표 ${d.goal}타 · ${d.achievement.toFixed(1)}%)</div>
+              <div>난이도 ${d.difficulty} · 네이버 대비 ${vsN > 0 ? '+' : ''}${vsN}타</div>
+            </div>
+          `;
+
+          const px = margin.left + x(i);
+          const py = margin.top + y(cfg.getter(d));
+          const tipW = 195;
+          const tipH = 88;
+          const clampedLeft = clamp(px - tipW / 2, 8, width - tipW - 8);
+          const clampedTop = py > tipH + 16 ? py - tipH - 14 : py + 18;
+
+          tooltip.style.left = `${clampedLeft}px`;
+          tooltip.style.top = `${clampedTop}px`;
+          tooltip.classList.remove('opacity-0');
+          tooltip.classList.add('opacity-100');
+        }
+
+        function hideTooltip() {
+          tooltip.classList.remove('opacity-100');
+          tooltip.classList.add('opacity-0');
+        }
+
+        nodes
+          .on('mouseenter', function (event, d) {
+            const idx = ROUNDS.indexOf(d);
+            d3.select(this).select('.point-circle').transition().duration(150).attr('r', 8);
+            showTooltip(event, d, idx);
+          })
+          .on('mouseleave', function () {
+            d3.select(this).select('.point-circle').transition().duration(150).attr('r', 5.5);
+            hideTooltip();
+          })
+          .on('click', function (_, d) {
+            openDetailModal(d);
+          });
+      }
+
+      // ==================== RENDER H1 VS H2 RADAR CHART ====================
+      function renderRadarChart() {
+        const container = document.getElementById('radarChart');
+        if (typeof d3 === 'undefined') return;
+        container.innerHTML = '';
+
+        const h1 = ROUNDS.filter(d => d.month <= 6);
+        const h2 = ROUNDS.filter(d => d.month >= 7);
+
+        // Normalize 5 real metrics to 0~100 scale
+        function calcScores(list) {
+          const avgScore = avg(list.map(d => d.score));
+          const avgAch = avg(list.map(d => d.achievement));
+          const avgDiff = avg(list.map(d => d.difficulty));
+          const avgVsNaver = avg(list.map(getVsNaver));
+          const avgGHandi = avg(list.map(d => d.gHandi));
+
+          return [
+            { axis: '스코어링', value: clamp(Math.round(70 + (99 - avgScore) * 4), 45, 98) },
+            { axis: '목표달성', value: clamp(Math.round(65 + (avgAch - 95) * 2.2), 45, 98) },
+            { axis: '난이도대응', value: clamp(Math.round(avgDiff * 10), 40, 98) },
+            { axis: '네이버우위', value: clamp(Math.round(72 - avgVsNaver * 14), 45, 98) },
+            { axis: 'G핸디', value: clamp(Math.round(70 + (11.5 - avgGHandi) * 14), 45, 98) }
+          ];
+        }
+
+        const h1Stats = calcScores(h1);
+        const h2Stats = calcScores(h2);
+
+        const h1AvgPts = avg(h1Stats.map(s => s.value));
+        const h2AvgPts = avg(h2Stats.map(s => s.value));
+        document.getElementById('radarH1Avg').textContent = `${h1AvgPts.toFixed(1)} pts`;
+        document.getElementById('radarH2Avg').textContent = `${h2AvgPts.toFixed(1)} pts (+${(h2AvgPts - h1AvgPts).toFixed(1)})`;
+
+        const size = Math.min(container.clientWidth || 260, 260);
+        const radius = size * 0.34;
+        const cx = size / 2;
+        const cy = size / 2;
+        const totalAxes = h1Stats.length;
+        const angleSlice = (Math.PI * 2) / totalAxes;
+
+        const svg = d3.select(container)
+          .append('svg')
+          .attr('width', size)
+          .attr('height', size)
+          .attr('viewBox', `0 0 ${size} ${size}`);
+
+        const g = svg.append('g').attr('transform', `translate(${cx},${cy})`);
+
+        // Concentric web levels
+        const levels = [25, 50, 75, 100];
+        levels.forEach(lv => {
+          const r = (radius * lv) / 100;
+          const pts = d3.range(totalAxes).map(i => {
+            const a = angleSlice * i - Math.PI / 2;
+            return `${Math.cos(a) * r},${Math.sin(a) * r}`;
+          }).join(' ');
+
+          g.append('polygon')
+            .attr('points', pts)
+            .attr('fill', 'none')
+            .attr('stroke', '#E4E4DC')
+            .attr('stroke-width', 1);
+        });
+
+        // Axis spokes & labels
+        h1Stats.forEach((d, i) => {
+          const a = angleSlice * i - Math.PI / 2;
+          const x2 = Math.cos(a) * radius;
+          const y2 = Math.sin(a) * radius;
+
+          g.append('line')
+            .attr('x1', 0).attr('y1', 0)
+            .attr('x2', x2).attr('y2', y2)
+            .attr('stroke', '#E4E4DC')
+            .attr('stroke-width', 1);
+
+          const lx = Math.cos(a) * (radius + 22);
+          const ly = Math.sin(a) * (radius + 18);
+
+          g.append('text')
+            .attr('x', lx)
+            .attr('y', ly)
+            .attr('text-anchor', 'middle')
+            .attr('dominant-baseline', 'middle')
+            .attr('fill', '#6B6E68')
+            .attr('font-size', '10.5px')
+            .attr('font-weight', '700')
+            .text(d.axis);
+        });
+
+        function buildPolygonPoints(stats) {
+          return stats.map((d, i) => {
+            const a = angleSlice * i - Math.PI / 2;
+            const r = (radius * d.value) / 100;
+            return `${Math.cos(a) * r},${Math.sin(a) * r}`;
+          }).join(' ');
+        }
+
+        // H1 Polygon
+        g.append('polygon')
+          .attr('points', buildPolygonPoints(h1Stats))
+          .attr('fill', 'rgba(20, 21, 19, 0.10)')
+          .attr('stroke', 'rgba(20, 21, 19, 0.45)')
+          .attr('stroke-width', 1.5);
+
+        // H2 Polygon
+        g.append('polygon')
+          .attr('points', buildPolygonPoints(h2Stats))
+          .attr('fill', 'rgba(15, 81, 50, 0.22)')
+          .attr('stroke', '#0F5132')
+          .attr('stroke-width', 2.2);
+
+        // H2 Vertex dots
+        h2Stats.forEach((d, i) => {
+          const a = angleSlice * i - Math.PI / 2;
+          const r = (radius * d.value) / 100;
+          g.append('circle')
+            .attr('cx', Math.cos(a) * r)
+            .attr('cy', Math.sin(a) * r)
+            .attr('r', 3.5)
+            .attr('fill', '#C8F135')
+            .attr('stroke', '#0F5132')
+            .attr('stroke-width', 1.5);
+        });
+      }
+
+      // ==================== RENDER ARCHIVE ROUND CARDS ====================
+      function renderArchiveCards() {
+        const grid = document.getElementById('roundCardsGrid');
+        const filtered = ROUNDS.filter(d => {
+          if (currentFilter === 'h1') return d.month <= 6;
+          if (currentFilter === 'h2') return d.month >= 7;
+          if (currentFilter === 'day') return d.time === '주간';
+          if (currentFilter === 'night') return d.time === '야간';
+          return true;
+        });
+
+        if (!filtered.length) {
+          grid.innerHTML = '<div class="col-span-full text-center py-12 text-muted text-sm">해당 조건의 라운드 기록이 없습니다.</div>';
+          return;
+        }
+
+        grid.innerHTML = filtered.map(d => {
+          const vsN = getVsNaver(d);
+          const isBest = d.score === 88;
+          const isTopAch = d.achievement >= 110;
+          const isAchieved = d.achievement >= 100;
+          const halfTag = getHalfLabel(d.month);
+
+          return `
+            <article data-round-id="${d.id}" tabindex="0" role="button" aria-label="${d.month}월 ${d.course} 상세 보기"
+              class="round-card group rounded-3xl bg-surface border border-line p-6 hover:border-ink hover:shadow-lg transition-all cursor-pointer flex flex-col justify-between">
+              <div>
+                <!-- Top Meta -->
+                <div class="flex items-center justify-between gap-2 mb-4">
+                  <div class="flex items-center gap-1.5">
+                    <span class="px-2.5 py-0.5 rounded-full bg-canvas text-ink text-xs font-bold">${d.month}월</span>
+                    <span class="px-2.5 py-0.5 rounded-full ${d.month >= 7 ? 'bg-fairway/10 text-fairway' : 'bg-ink/5 text-muted'} text-[11px] font-semibold">${halfTag}</span>
+                    <span class="px-2 py-0.5 rounded-full ${d.time === '야간' ? 'bg-ink text-kinetic' : 'bg-amber-50 text-amber-700'} text-[11px] font-semibold">${d.time}</span>
+                  </div>
+                  ${isBest
+                    ? '<span class="px-2.5 py-0.5 rounded-full bg-kinetic text-ink text-[11px] font-extrabold">BEST 88</span>'
+                    : isTopAch
+                      ? '<span class="px-2.5 py-0.5 rounded-full bg-kinetic text-ink text-[11px] font-extrabold">TOP 달성율</span>'
+                      : `<span class="text-xs font-semibold text-muted">난이도 ${d.difficulty}</span>`
+                  }
+                </div>
+
+                <!-- Course Name & Score -->
+                <div class="flex items-end justify-between gap-3 pb-4 border-b border-line">
+                  <div>
+                    <h3 class="text-xl font-extrabold text-ink group-hover:text-fairway transition-colors">${d.course}</h3>
+                    <p class="text-xs text-muted mt-0.5">목표 ${d.goal}타 · G핸디 ${d.gHandi}</p>
+                  </div>
+                  <div class="text-right">
+                    <span class="text-3xl font-extrabold tracking-tight ${isBest ? 'text-fairway' : 'text-ink'}">${d.score}</span>
+                    <span class="text-xs font-semibold text-muted">타</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Bottom Stats Row -->
+              <div class="grid grid-cols-3 gap-2 pt-4 text-center">
+                <div class="rounded-xl bg-canvas py-2 px-1">
+                  <span class="block text-[10px] text-muted font-medium">목표 달성율</span>
+                  <span class="text-xs font-extrabold ${isAchieved ? 'text-fairway' : 'text-amber-600'}">${d.achievement.toFixed(1)}%</span>
+                </div>
+                <div class="rounded-xl bg-canvas py-2 px-1">
+                  <span class="block text-[10px] text-muted font-medium">네이버 평균</span>
+                  <span class="text-xs font-extrabold text-ink">${d.naverAvg}타</span>
+                </div>
+                <div class="rounded-xl bg-canvas py-2 px-1">
+                  <span class="block text-[10px] text-muted font-medium">평균 대비</span>
+                  <span class="text-xs font-extrabold ${vsN <= 0 ? 'text-fairway' : 'text-muted'}">${vsN > 0 ? '+' : ''}${vsN}타</span>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        // Attach click & keyboard handlers
+        grid.querySelectorAll('.round-card').forEach(card => {
+          const roundId = Number(card.dataset.roundId);
+          const targetRound = ROUNDS.find(r => r.id === roundId);
+          if (!targetRound) return;
+
+          card.addEventListener('click', () => openDetailModal(targetRound));
+          card.addEventListener('keydown', e => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              openDetailModal(targetRound);
+            }
+          });
+        });
+      }
+
+      // ==================== DETAIL MODAL ====================
+      function openDetailModal(d) {
+        const vsN = getVsNaver(d);
+        const goalDiff = d.score - d.goal;
+        const modal = document.getElementById('detailModal');
+        const content = document.getElementById('detailModalContent');
+
+        content.innerHTML = `
+          <div class="flex items-center gap-2 mb-3">
+            <span class="px-3 py-1 rounded-full bg-ink text-kinetic text-xs font-bold">2026년 ${d.month}월</span>
+            <span class="px-2.5 py-1 rounded-full bg-canvas text-ink text-xs font-semibold">${getHalfLabel(d.month)} · ${d.time}</span>
+          </div>
+
+          <h3 id="detailModalTitle" class="text-2xl sm:text-3xl font-extrabold text-ink mb-1">${d.course}</h3>
+          <p class="text-xs text-muted mb-6">잇다의 실제 필드 라운드 원본 기록</p>
+
+          <div class="rounded-2xl bg-ink text-white p-5 mb-5 flex items-center justify-between">
+            <div>
+              <span class="text-xs text-white/60 block">최종 스코어</span>
+              <span class="text-4xl font-extrabold text-kinetic">${d.score}<span class="text-base font-medium text-white/80 ml-1">타</span></span>
+            </div>
+            <div class="text-right">
+              <span class="text-xs text-white/60 block">목표(${d.goal}타) 달성율</span>
+              <span class="text-2xl font-extrabold text-white">${d.achievement.toFixed(2)}%</span>
+              <span class="block text-[11px] ${goalDiff <= 0 ? 'text-kinetic' : 'text-amber-300'}">${goalDiff <= 0 ? `목표보다 ${Math.abs(goalDiff)}타 절감` : `목표 대비 +${goalDiff}타`}</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 text-sm mb-5">
+            <div class="rounded-2xl bg-canvas p-4 border border-line">
+              <span class="block text-xs text-muted mb-1">네이버 평균 스코어</span>
+              <span class="text-lg font-extrabold text-ink">${d.naverAvg}타</span>
+              <span class="block text-xs font-semibold mt-0.5 ${vsN <= 0 ? 'text-fairway' : 'text-muted'}">
+                평균 대비 ${vsN > 0 ? '+' : ''}${vsN}타 ${vsN <= 0 ? '우위' : ''}
+              </span>
+            </div>
+            <div class="rounded-2xl bg-canvas p-4 border border-line">
+              <span class="block text-xs text-muted mb-1">네이버 코스 난이도</span>
+              <span class="text-lg font-extrabold text-ink">${d.difficulty} <span class="text-xs text-muted">/ 10</span></span>
+              <span class="block text-xs font-semibold text-muted mt-0.5">
+                ${d.difficulty >= 9 ? '최상급 고난도 코스' : d.difficulty >= 7 ? '중상급 도전 코스' : '표준 난이도 코스'}
+              </span>
+            </div>
+            <div class="rounded-2xl bg-canvas p-4 border border-line">
+              <span class="block text-xs text-muted mb-1">라운드 당시 G핸디</span>
+              <span class="text-lg font-extrabold text-ink">${d.gHandi}</span>
+            </div>
+            <div class="rounded-2xl bg-canvas p-4 border border-line">
+              <span class="block text-xs text-muted mb-1">99타 돌파 여부</span>
+              <span class="text-lg font-extrabold text-fairway">${d.score <= TARGET_SCORE ? '성공 (99타 이하)' : '미달성'}</span>
+            </div>
+          </div>
+        `;
+
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeDetailModal() {
+        const modal = document.getElementById('detailModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      // ==================== INITIALIZATION & EVENT LISTENERS ====================
+      function init() {
+        try {
+          // Render initial state
+          renderKPIs();
+          renderMainChart();
+          renderRadarChart();
+          renderArchiveCards();
+
+          // Metric Tab Switcher
+          document.querySelectorAll('.metric-tab').forEach(btn => {
+            btn.addEventListener('click', () => {
+              currentMetric = btn.dataset.metric;
+              document.querySelectorAll('.metric-tab').forEach(b => {
+                b.setAttribute('aria-selected', 'false');
+                b.className = 'metric-tab px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all bg-surface border border-line text-muted hover:text-ink';
+              });
+              btn.setAttribute('aria-selected', 'true');
+              btn.className = 'metric-tab px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all bg-ink text-white shadow-sm';
+              renderMainChart();
+            });
+          });
+
+          // Archive Filter Switcher
+          document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+              currentFilter = btn.dataset.filter;
+              document.querySelectorAll('.filter-btn').forEach(b => {
+                b.className = 'filter-btn px-4 py-2 rounded-full text-xs font-semibold bg-surface border border-line text-muted hover:text-ink transition-all';
+              });
+              btn.className = 'filter-btn px-4 py-2 rounded-full text-xs font-semibold bg-ink text-white transition-all';
+              renderArchiveCards();
+            });
+          });
+
+          // Detail Modal Triggers
+          document.getElementById('closeDetailModal').addEventListener('click', closeDetailModal);
+          document.getElementById('detailModal').addEventListener('click', e => {
+            if (e.target.id === 'detailModal') closeDetailModal();
+          });
+          document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') closeDetailModal();
+          });
+
+          // Debounced Resize Handler for Responsive D3 Charts
+          let resizeTimer;
+          window.addEventListener('resize', () => {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(() => {
+              renderMainChart();
+              renderRadarChart();
+            }, 150);
+          });
+
+          // Scroll Reveal Observer with safe fallback
+          const revealEls = document.querySelectorAll('.reveal');
+          if ('IntersectionObserver' in window) {
+            const observer = new IntersectionObserver(entries => {
+              entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                  entry.target.classList.add('is-visible');
+                  observer.unobserve(entry.target);
+                }
+              });
+            }, { threshold: 0.08 });
+            revealEls.forEach(el => observer.observe(el));
+          } else {
+            revealEls.forEach(el => el.classList.add('is-visible'));
+          }
+        } catch (err) {
+          console.error('Initialization error:', err);
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
